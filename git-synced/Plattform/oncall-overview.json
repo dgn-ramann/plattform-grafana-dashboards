@@ -1,0 +1,1556 @@
+{
+  "apiVersion": "dashboard.grafana.app/v1beta1",
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "oncall-overview"
+  },
+  "spec": {
+    "title": "On-call overview",
+    "description": "Firing and pending alerts plus the key health metrics of one OKD cluster. Pick the cluster with the Datasource variable.",
+    "tags": [
+      "oncall",
+      "okd"
+    ],
+    "editable": true,
+    "graphTooltip": 1,
+    "refresh": "1m",
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    },
+    "timezone": "browser",
+    "schemaVersion": 42,
+    "annotations": {
+      "list": [
+        {
+          "builtIn": 1,
+          "datasource": {
+            "type": "grafana",
+            "uid": "-- Grafana --"
+          },
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "type": "dashboard"
+        }
+      ]
+    },
+    "templating": {
+      "list": [
+        {
+          "name": "datasource",
+          "label": "Cluster",
+          "type": "datasource",
+          "query": "prometheus",
+          "regex": "/^thanos-/",
+          "current": {
+            "text": "thanos-tc10",
+            "value": "thanos-tc10"
+          },
+          "refresh": 1,
+          "includeAll": false,
+          "options": []
+        },
+        {
+          "name": "namespace",
+          "label": "Business namespaces",
+          "type": "query",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "query": {
+            "query": "label_values(kube_deployment_spec_replicas, namespace)",
+            "refId": "ns"
+          },
+          "definition": "label_values(kube_deployment_spec_replicas, namespace)",
+          "regex": "/^(?!openshift-|kube-|default$).*/",
+          "multi": true,
+          "includeAll": false,
+          "current": {
+            "text": [
+              "tc10",
+              "maombi"
+            ],
+            "value": [
+              "tc10",
+              "maombi"
+            ]
+          },
+          "refresh": 1,
+          "sort": 1,
+          "options": []
+        }
+      ]
+    },
+    "panels": [
+      {
+        "id": 1,
+        "type": "row",
+        "title": "Status now",
+        "collapsed": false,
+        "gridPos": {
+          "x": 0,
+          "y": 0,
+          "w": 24,
+          "h": 1
+        },
+        "panels": []
+      },
+      {
+        "type": "stat",
+        "title": "Critical firing",
+        "description": "Something is broken now.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "count(ALERTS{alertstate=\"firing\", severity=\"critical\"}) or vector(0)",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "red",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "0",
+            "unit": "none",
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 2,
+        "gridPos": {
+          "x": 0,
+          "y": 1,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "Warnings firing",
+        "description": "Something breaks soon if nobody acts.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "count(ALERTS{alertstate=\"firing\", severity=\"warning\"}) or vector(0)",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "0",
+            "unit": "none",
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 3,
+        "gridPos": {
+          "x": 4,
+          "y": 1,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "Pending alerts",
+        "description": "Condition is true but the rule's for: duration has not passed yet. These fire next.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "count(ALERTS{alertstate=\"pending\", severity=~\"critical|warning\"}) or vector(0)",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "yellow",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "0",
+            "unit": "none",
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 4,
+        "gridPos": {
+          "x": 8,
+          "y": 1,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "Nodes NotReady",
+        "description": "",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "count(kube_node_status_condition{condition=\"Ready\", status=\"true\"} == 0) or vector(0)",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "red",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "0",
+            "unit": "none",
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 5,
+        "gridPos": {
+          "x": 12,
+          "y": 1,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "ClusterOperators unhealthy",
+        "description": "Degraded or not Available. Run: oc get co",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "count(cluster_operator_conditions{condition=\"Degraded\"} == 1 or cluster_operator_conditions{condition=\"Available\", name!=\"version\"} == 0) or vector(0)",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "0",
+            "unit": "none",
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 6,
+        "gridPos": {
+          "x": 16,
+          "y": 1,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "Deployments down ($namespace)",
+        "description": "Deployments with 0 available replicas in the selected namespaces.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "count((kube_deployment_spec_replicas{namespace=~\"$namespace\"} > 0) unless on(namespace, deployment) (kube_deployment_status_replicas_available{namespace=~\"$namespace\"} > 0)) or vector(0)",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "red",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "0",
+            "unit": "none",
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 7,
+        "gridPos": {
+          "x": 20,
+          "y": 1,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "table",
+        "title": "Active and pending alerts",
+        "description": "All critical and warning alerts of this cluster. 'Active since' is when the condition first became true.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "max by (alertname, alertstate, severity, priority, namespace, deployment, route, pod, container, node, name, persistentvolumeclaim, instance) (ALERTS{alertstate=~\"firing|pending\", severity=~\"critical|warning\"})\n* on(alertname, severity, priority, namespace, deployment, route, pod, container, node, name, persistentvolumeclaim, instance) group_left()\n(max by (alertname, severity, priority, namespace, deployment, route, pod, container, node, name, persistentvolumeclaim, instance) (ALERTS_FOR_STATE{severity=~\"critical|warning\"}) * 1000)",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "table"
+          }
+        ],
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "excludeByName": {
+                "Time": true
+              },
+              "renameByName": {
+                "Value": "Active since",
+                "alertname": "Alert",
+                "alertstate": "State",
+                "severity": "Severity",
+                "priority": "Priority",
+                "namespace": "Namespace",
+                "persistentvolumeclaim": "PVC"
+              },
+              "indexByName": {
+                "alertstate": 0,
+                "severity": 1,
+                "priority": 2,
+                "alertname": 3,
+                "namespace": 4,
+                "Value": 5
+              }
+            }
+          },
+          {
+            "id": "sortBy",
+            "options": {
+              "sort": [
+                {
+                  "field": "Active since",
+                  "desc": true
+                }
+              ]
+            }
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "left",
+              "filterable": true
+            },
+            "noValue": "No alerts"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Active since"
+              },
+              "properties": [
+                {
+                  "id": "unit",
+                  "value": "dateTimeFromNow"
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": "Severity|State"
+              },
+              "properties": [
+                {
+                  "id": "mappings",
+                  "value": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "critical": {
+                          "color": "red",
+                          "index": 0
+                        },
+                        "warning": {
+                          "color": "orange",
+                          "index": 1
+                        },
+                        "firing": {
+                          "color": "red",
+                          "index": 2
+                        },
+                        "pending": {
+                          "color": "yellow",
+                          "index": 3
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "custom.cellOptions",
+                  "value": {
+                    "type": "color-background"
+                  }
+                },
+                {
+                  "id": "custom.width",
+                  "value": 90
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Priority"
+              },
+              "properties": [
+                {
+                  "id": "custom.width",
+                  "value": 70
+                }
+              ]
+            }
+          ]
+        },
+        "options": {
+          "showHeader": true,
+          "cellHeight": "sm",
+          "footer": {
+            "show": false
+          }
+        },
+        "id": 8,
+        "gridPos": {
+          "x": 0,
+          "y": 5,
+          "w": 24,
+          "h": 9
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "id": 9,
+        "type": "row",
+        "title": "Business services ($namespace)",
+        "collapsed": false,
+        "gridPos": {
+          "x": 0,
+          "y": 14,
+          "w": 24,
+          "h": 1
+        },
+        "panels": []
+      },
+      {
+        "type": "timeseries",
+        "title": "Requests per second by namespace",
+        "description": "Traffic through the OpenShift router. A drop to 0 during business hours means users cannot reach the service.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum by (exported_namespace) (rate(haproxy_backend_http_responses_total{exported_namespace=~\"$namespace\"}[5m]))",
+            "refId": "A",
+            "legendFormat": "{{exported_namespace}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 10,
+        "gridPos": {
+          "x": 0,
+          "y": 15,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "5xx ratio by route (top 10)",
+        "description": "Routes with more than 0.1 req/s. RouteErrorRateRising warns at 1%, RouteErrorRateHigh alerts at 5%.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "topk(10, (sum by (exported_namespace, route) (rate(haproxy_backend_http_responses_total{exported_namespace=~\"$namespace\", code=\"5xx\"}[5m])) / sum by (exported_namespace, route) (rate(haproxy_backend_http_responses_total{exported_namespace=~\"$namespace\"}[5m]))) and sum by (exported_namespace, route) (rate(haproxy_backend_http_responses_total{exported_namespace=~\"$namespace\"}[5m])) > 0.1)",
+            "refId": "A",
+            "legendFormat": "{{exported_namespace}}/{{route}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percentunit",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true,
+              "thresholdsStyle": {
+                "mode": "line+area"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "transparent",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.01
+                },
+                {
+                  "color": "red",
+                  "value": 0.05
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 11,
+        "gridPos": {
+          "x": 8,
+          "y": 15,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "table",
+        "title": "Deployments not fully available",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "kube_deployment_spec_replicas{namespace=~\"$namespace\"} - on(namespace, deployment) kube_deployment_status_replicas_available{namespace=~\"$namespace\"} > 0",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "table"
+          }
+        ],
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "excludeByName": {
+                "Time": true,
+                "__name__": true,
+                "endpoint": true,
+                "instance": true,
+                "job": true,
+                "service": true,
+                "container": true,
+                "pod": true
+              },
+              "renameByName": {
+                "Value": "Missing replicas"
+              }
+            }
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "noValue": "All deployments available",
+            "custom": {
+              "align": "left"
+            }
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Missing replicas"
+              },
+              "properties": [
+                {
+                  "id": "custom.cellOptions",
+                  "value": {
+                    "type": "color-text"
+                  }
+                },
+                {
+                  "id": "color",
+                  "value": {
+                    "mode": "fixed",
+                    "fixedColor": "red"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "options": {
+          "showHeader": true,
+          "cellHeight": "sm"
+        },
+        "id": 12,
+        "gridPos": {
+          "x": 16,
+          "y": 15,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Container restarts (1h, top 10)",
+        "description": "PodCrashLooping warns at more than 3 restarts in 30m.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "topk(10, sum by (namespace, pod) (increase(kube_pod_container_status_restarts_total{namespace=~\"$namespace\"}[1h])) > 0)",
+            "refId": "A",
+            "legendFormat": "{{namespace}}/{{pod}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 13,
+        "gridPos": {
+          "x": 0,
+          "y": 23,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Memory working set by pod (top 10)",
+        "description": "Pods without a memory limit can grow until the node runs out of memory.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "topk(10, sum by (namespace, pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", image!=\"\"}))",
+            "refId": "A",
+            "legendFormat": "{{namespace}}/{{pod}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "bytes",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 14,
+        "gridPos": {
+          "x": 8,
+          "y": 23,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "bargauge",
+        "title": "PVC usage (top 10)",
+        "description": "PVCFillingUp warns at 85% when the 6h trend fills it within 24h. PVCAlmostFull alerts at 95%.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "topk(10, 1 - kubelet_volume_stats_available_bytes{namespace=~\"$namespace\"} / kubelet_volume_stats_capacity_bytes{namespace=~\"$namespace\"})",
+            "refId": "A",
+            "legendFormat": "{{namespace}}/{{persistentvolumeclaim}}",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percentunit",
+            "min": 0,
+            "max": 1,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.8
+                },
+                {
+                  "color": "red",
+                  "value": 0.95
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "orientation": "horizontal",
+          "displayMode": "gradient",
+          "showUnfilled": true,
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 15,
+        "gridPos": {
+          "x": 16,
+          "y": 23,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "id": 16,
+        "type": "row",
+        "title": "Cluster early warning",
+        "collapsed": false,
+        "gridPos": {
+          "x": 0,
+          "y": 31,
+          "w": 24,
+          "h": 1
+        },
+        "panels": []
+      },
+      {
+        "type": "timeseries",
+        "title": "etcd WAL fsync p99",
+        "description": "Normal is under 10ms. EtcdDiskLatencyRising warns at 100ms, OKD's etcdHighFsyncDurations fires at 500ms. Rising values point at storage.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "max by (instance) (histogram_quantile(0.99, rate(etcd_disk_wal_fsync_duration_seconds_bucket[5m])))",
+            "refId": "A",
+            "legendFormat": "{{instance}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true,
+              "thresholdsStyle": {
+                "mode": "line+area"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "transparent",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.1
+                },
+                {
+                  "color": "red",
+                  "value": 0.5
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 17,
+        "gridPos": {
+          "x": 0,
+          "y": 32,
+          "w": 6,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "API server p99 latency by verb",
+        "description": "ApiserverLatencyHigh warns at 2s.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "histogram_quantile(0.99, sum by (le, verb) (rate(apiserver_request_duration_seconds_bucket{verb!~\"WATCH|CONNECT\"}[5m])))",
+            "refId": "A",
+            "legendFormat": "{{verb}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true,
+              "thresholdsStyle": {
+                "mode": "line+area"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "transparent",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 2
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 18,
+        "gridPos": {
+          "x": 6,
+          "y": 32,
+          "w": 6,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Node CPU usage",
+        "description": "",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))",
+            "refId": "A",
+            "legendFormat": "{{instance}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percentunit",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true,
+              "thresholdsStyle": {
+                "mode": "line+area"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "transparent",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.85
+                }
+              ]
+            },
+            "max": 1,
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 19,
+        "gridPos": {
+          "x": 12,
+          "y": 32,
+          "w": 6,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Node memory used",
+        "description": "",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes",
+            "refId": "A",
+            "legendFormat": "{{instance}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percentunit",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true,
+              "thresholdsStyle": {
+                "mode": "line+area"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "transparent",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.85
+                },
+                {
+                  "color": "red",
+                  "value": 0.95
+                }
+              ]
+            },
+            "max": 1,
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 20,
+        "gridPos": {
+          "x": 18,
+          "y": 32,
+          "w": 6,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Node root filesystem used",
+        "description": "OKD alerts with NodeFilesystemSpaceFillingUp and NodeFilesystemAlmostOutOfSpace.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "max by (instance) (1 - node_filesystem_avail_bytes{mountpoint=\"/sysroot\"} / node_filesystem_size_bytes{mountpoint=\"/sysroot\"})",
+            "refId": "A",
+            "legendFormat": "{{instance}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percentunit",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true,
+              "thresholdsStyle": {
+                "mode": "line+area"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "transparent",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.8
+                },
+                {
+                  "color": "red",
+                  "value": 0.9
+                }
+              ]
+            },
+            "max": 1,
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 21,
+        "gridPos": {
+          "x": 0,
+          "y": 40,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "etcd database size",
+        "description": "EtcdDatabaseLarge warns at 1.5 GB.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "max by (instance) (etcd_mvcc_db_total_size_in_bytes)",
+            "refId": "A",
+            "legendFormat": "{{instance}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "bytes",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true,
+              "thresholdsStyle": {
+                "mode": "line+area"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "transparent",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 1500000000.0
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 22,
+        "gridPos": {
+          "x": 8,
+          "y": 40,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "API server 5xx per second",
+        "description": "Sustained 5xx from the API server usually means etcd or webhook trouble.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum by (verb) (rate(apiserver_request_total{code=~\"5..\"}[5m]))",
+            "refId": "A",
+            "legendFormat": "{{verb}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 23,
+        "gridPos": {
+          "x": 16,
+          "y": 40,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      }
+    ]
+  }
+}

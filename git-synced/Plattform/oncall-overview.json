@@ -1056,11 +1056,1282 @@
       {
         "id": 16,
         "type": "row",
-        "title": "Cluster early warning",
+        "title": "OCSP (tc10)",
         "collapsed": false,
         "gridPos": {
           "x": 0,
           "y": 31,
+          "w": 24,
+          "h": 1
+        },
+        "panels": []
+      },
+      {
+        "type": "stat",
+        "title": "OCSP instances up",
+        "description": "ocspcache-1 and ocspcache-2 scraped. 2 = both up.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum(up{job=\"tc10-scrape\", app=~\"ocspcache-1|ocspcache-2\"})",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 1
+                },
+                {
+                  "color": "green",
+                  "value": 2
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "no data",
+            "unit": "none",
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 17,
+        "gridPos": {
+          "x": 0,
+          "y": 32,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "OCSP requests/s",
+        "description": "Normal is about 80 req/s. 0 means no client reaches the OCSP responders.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum(rate(ocache_ocsp_requests_total{ha=\"ocspcache\"}[5m]))",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "no data",
+            "unit": "reqps"
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 18,
+        "gridPos": {
+          "x": 4,
+          "y": 32,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "OCSP avg response",
+        "description": "Normal is about 12ms.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum(rate(ocache_ocsp_requests_duration_seconds_sum{ha=\"ocspcache\"}[5m])) / sum(rate(ocache_ocsp_requests_duration_seconds_count{ha=\"ocspcache\"}[5m]))",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.2
+                },
+                {
+                  "color": "red",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "no data",
+            "unit": "s"
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 19,
+        "gridPos": {
+          "x": 8,
+          "y": 32,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "BDE lookup failures",
+        "description": "Share of OCSP requests whose BDE lookup failed, 15m window. Normal is about 0.3%.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum(rate(ocache_ocsp_requests_bde_failed_total{ha=\"ocspcache\"}[15m])) / sum(rate(ocache_ocsp_requests_total{ha=\"ocspcache\"}[15m]))",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.01
+                },
+                {
+                  "color": "red",
+                  "value": 0.05
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "no data",
+            "unit": "percentunit"
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 20,
+        "gridPos": {
+          "x": 12,
+          "y": 32,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "OCSP route 5xx",
+        "description": "5xx share at the OpenShift router for all ocspcache routes.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum(rate(haproxy_backend_http_responses_total{exported_namespace=\"tc10\", route=~\"ocspcache.*\", code=\"5xx\"}[5m])) / sum(rate(haproxy_backend_http_responses_total{exported_namespace=\"tc10\", route=~\"ocspcache.*\"}[5m]))",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.01
+                },
+                {
+                  "color": "red",
+                  "value": 0.05
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "no data",
+            "unit": "percentunit"
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 21,
+        "gridPos": {
+          "x": 16,
+          "y": 32,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "HSM CPU",
+        "description": "nShield HSM 10.30.15.238, busiest CPU. Signs the OCSP responses.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "max(netHSMCPUUsage)",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 70
+                },
+                {
+                  "color": "red",
+                  "value": 90
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "no data",
+            "unit": "percent"
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 22,
+        "gridPos": {
+          "x": 20,
+          "y": 32,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "OCSP requests/s by instance",
+        "description": "",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum by (app) (rate(ocache_ocsp_requests_total{ha=\"ocspcache\"}[5m]))",
+            "refId": "A",
+            "legendFormat": "{{app}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 23,
+        "gridPos": {
+          "x": 0,
+          "y": 36,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "OCSP avg response by instance",
+        "description": "",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum by (app) (rate(ocache_ocsp_requests_duration_seconds_sum{ha=\"ocspcache\"}[5m])) / sum by (app) (rate(ocache_ocsp_requests_duration_seconds_count{ha=\"ocspcache\"}[5m]))",
+            "refId": "A",
+            "legendFormat": "{{app}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true,
+              "thresholdsStyle": {
+                "mode": "line+area"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "transparent",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.2
+                },
+                {
+                  "color": "red",
+                  "value": 1
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 24,
+        "gridPos": {
+          "x": 8,
+          "y": 36,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "OCSP errors per second",
+        "description": "Errors seen by ocspcache. Compare with OCSP requests/s.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum(rate(ocache_ocsp_requests_bde_failed_total{ha=\"ocspcache\"}[5m]))",
+            "refId": "A",
+            "legendFormat": "BDE lookup failed",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          },
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum(rate(ocache_fetch_backend_ocsp_response_over_800_time_total[5m]))",
+            "refId": "B",
+            "legendFormat": "backend OCSP over 800ms",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          },
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum(rate(ocache_counter_unauthorized_total[5m]))",
+            "refId": "C",
+            "legendFormat": "unauthorized",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 25,
+        "gridPos": {
+          "x": 16,
+          "y": 36,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "id": 26,
+        "type": "row",
+        "title": "BDE (VM 10.30.15.111)",
+        "collapsed": false,
+        "gridPos": {
+          "x": 0,
+          "y": 44,
+          "w": 24,
+          "h": 1
+        },
+        "panels": []
+      },
+      {
+        "type": "stat",
+        "title": "BDE VM reachable",
+        "description": "Blackbox SSH banner probe from tc10-monitoring.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "min(probe_success{job=\"bde-vm-ssh\"})",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "no data",
+            "unit": "none",
+            "mappings": [
+              {
+                "type": "value",
+                "options": {
+                  "0": {
+                    "text": "DOWN",
+                    "color": "red",
+                    "index": 0
+                  },
+                  "1": {
+                    "text": "UP",
+                    "color": "green",
+                    "index": 1
+                  }
+                }
+              }
+            ]
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 27,
+        "gridPos": {
+          "x": 0,
+          "y": 45,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "BDE service health",
+        "description": "Quarkus /q/health. Answers 503 when the bde container or its MariaDB is down.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "min(probe_success{job=\"bde-health\"})",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "no data",
+            "unit": "none",
+            "mappings": [
+              {
+                "type": "value",
+                "options": {
+                  "0": {
+                    "text": "DOWN",
+                    "color": "red",
+                    "index": 0
+                  },
+                  "1": {
+                    "text": "UP",
+                    "color": "green",
+                    "index": 1
+                  }
+                }
+              }
+            ]
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 28,
+        "gridPos": {
+          "x": 4,
+          "y": 45,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "BDE metrics scrape",
+        "description": "",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "min(up{job=\"bde-metrics\"})",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "no data",
+            "unit": "none",
+            "mappings": [
+              {
+                "type": "value",
+                "options": {
+                  "0": {
+                    "text": "DOWN",
+                    "color": "red",
+                    "index": 0
+                  },
+                  "1": {
+                    "text": "UP",
+                    "color": "green",
+                    "index": 1
+                  }
+                }
+              }
+            ]
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 29,
+        "gridPos": {
+          "x": 8,
+          "y": 45,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "Incoming /bde requests/s",
+        "description": "Normal is about 80 req/s, the ocspcache lookups.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum(rate(http_server_requests_seconds_count{job=\"bde-metrics\", uri=\"/bde\"}[5m]))",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "no data",
+            "unit": "reqps"
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 30,
+        "gridPos": {
+          "x": 12,
+          "y": 45,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "Failed outgoing calls (24h)",
+        "description": "",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum(increase(http_client_requests_seconds_count{job=\"bde-metrics\", outcome!=\"SUCCESS\"}[24h]))",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "0",
+            "unit": "none",
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 31,
+        "gridPos": {
+          "x": 16,
+          "y": 45,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "BDE heap used",
+        "description": "",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum(jvm_memory_used_bytes{job=\"bde-metrics\", area=\"heap\"}) / sum(jvm_memory_max_bytes{job=\"bde-metrics\", area=\"heap\"} > 0)",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.8
+                },
+                {
+                  "color": "red",
+                  "value": 0.9
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "no data",
+            "unit": "percentunit"
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 32,
+        "gridPos": {
+          "x": 20,
+          "y": 45,
+          "w": 4,
+          "h": 4
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "BDE incoming requests by status",
+        "description": "",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum by (uri, status) (rate(http_server_requests_seconds_count{job=\"bde-metrics\"}[5m]))",
+            "refId": "A",
+            "legendFormat": "{{uri}} {{status}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 33,
+        "gridPos": {
+          "x": 0,
+          "y": 49,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "BDE outgoing calls by outcome",
+        "description": "",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum by (outcome) (rate(http_client_requests_seconds_count{job=\"bde-metrics\"}[5m]))",
+            "refId": "A",
+            "legendFormat": "{{outcome}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 34,
+        "gridPos": {
+          "x": 8,
+          "y": 49,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "BDE availability",
+        "description": "1 = up, 0 = down.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "min(probe_success{job=\"bde-vm-ssh\"})",
+            "refId": "A",
+            "legendFormat": "VM (SSH)",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          },
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "min(probe_success{job=\"bde-health\"})",
+            "refId": "B",
+            "legendFormat": "service health",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "max": 1,
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 35,
+        "gridPos": {
+          "x": 16,
+          "y": 49,
+          "w": 8,
+          "h": 8
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "id": 36,
+        "type": "row",
+        "title": "Cluster early warning",
+        "collapsed": false,
+        "gridPos": {
+          "x": 0,
+          "y": 57,
           "w": 24,
           "h": 1
         },
@@ -1127,10 +2398,10 @@
             "sort": "desc"
           }
         },
-        "id": 17,
+        "id": 37,
         "gridPos": {
           "x": 0,
-          "y": 32,
+          "y": 58,
           "w": 6,
           "h": 8
         },
@@ -1196,10 +2467,10 @@
             "sort": "desc"
           }
         },
-        "id": 18,
+        "id": 38,
         "gridPos": {
           "x": 6,
-          "y": 32,
+          "y": 58,
           "w": 6,
           "h": 8
         },
@@ -1267,10 +2538,10 @@
             "sort": "desc"
           }
         },
-        "id": 19,
+        "id": 39,
         "gridPos": {
           "x": 12,
-          "y": 32,
+          "y": 58,
           "w": 6,
           "h": 8
         },
@@ -1342,10 +2613,10 @@
             "sort": "desc"
           }
         },
-        "id": 20,
+        "id": 40,
         "gridPos": {
           "x": 18,
-          "y": 32,
+          "y": 58,
           "w": 6,
           "h": 8
         },
@@ -1417,10 +2688,10 @@
             "sort": "desc"
           }
         },
-        "id": 21,
+        "id": 41,
         "gridPos": {
           "x": 0,
-          "y": 40,
+          "y": 66,
           "w": 8,
           "h": 8
         },
@@ -1486,10 +2757,10 @@
             "sort": "desc"
           }
         },
-        "id": 22,
+        "id": 42,
         "gridPos": {
           "x": 8,
-          "y": 40,
+          "y": 66,
           "w": 8,
           "h": 8
         },
@@ -1539,10 +2810,10 @@
             "sort": "desc"
           }
         },
-        "id": 23,
+        "id": 43,
         "gridPos": {
           "x": 16,
-          "y": 40,
+          "y": 66,
           "w": 8,
           "h": 8
         },

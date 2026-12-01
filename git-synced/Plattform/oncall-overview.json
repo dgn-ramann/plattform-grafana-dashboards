@@ -1149,7 +1149,7 @@
               "type": "prometheus",
               "uid": "${datasource}"
             },
-            "expr": "histogram_quantile(0.99, sum by (le, verb) (rate(apiserver_request_duration_seconds_bucket{verb!~\"WATCH|CONNECT\"}[5m])))",
+            "expr": "histogram_quantile(0.99, sum by (le, verb) (rate(apiserver_request_duration_seconds_bucket{job=\"apiserver\", verb!~\"WATCH|CONNECT\"}[5m])))",
             "refId": "A",
             "legendFormat": "{{verb}}",
             "range": true,

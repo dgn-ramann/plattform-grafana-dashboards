@@ -11,6 +11,48 @@
       "oncall",
       "okd"
     ],
+    "links": [
+      {
+        "title": "Wartung OCSP tc10",
+        "type": "link",
+        "icon": "bell-slash",
+        "targetBlank": true,
+        "tooltip": "Silence anlegen (Standard 2 Stunden). Kommentar: wer, warum.",
+        "url": "/alerting/silence/new?alertmanager=am-tc10-app&matcher=alertname%3D~OCSP.%2A%7COcsp.%2A&comment=Wartung%3A%20"
+      },
+      {
+        "title": "Wartung OCSP-Pr\u00fcfung",
+        "type": "link",
+        "icon": "bell-slash",
+        "targetBlank": true,
+        "tooltip": "Silence anlegen (Standard 2 Stunden). Kommentar: wer, warum.",
+        "url": "/alerting/silence/new?alertmanager=am-de-west01-uwm&matcher=alertname%3D~Ocsp.%2A&comment=Wartung%3A%20"
+      },
+      {
+        "title": "Wartung BDE",
+        "type": "link",
+        "icon": "bell-slash",
+        "targetBlank": true,
+        "tooltip": "Silence anlegen (Standard 2 Stunden). Kommentar: wer, warum.",
+        "url": "/alerting/silence/new?alertmanager=am-tc10-app&matcher=alertname%3D~Bde.%2A&comment=Wartung%3A%20"
+      },
+      {
+        "title": "Wartung tc10 Namespace",
+        "type": "link",
+        "icon": "bell-slash",
+        "targetBlank": true,
+        "tooltip": "Silence anlegen (Standard 2 Stunden). Kommentar: wer, warum.",
+        "url": "/alerting/silence/new?alertmanager=am-tc10-platform&matcher=namespace%3Dtc10&comment=Wartung%3A%20"
+      },
+      {
+        "title": "Alle Wartungsfenster",
+        "type": "link",
+        "url": "/alerting/silences",
+        "icon": "bell-slash",
+        "targetBlank": true,
+        "tooltip": "Aktive Silences ansehen oder vorzeitig beenden"
+      }
+    ],
     "editable": true,
     "graphTooltip": 1,
     "refresh": "1m",

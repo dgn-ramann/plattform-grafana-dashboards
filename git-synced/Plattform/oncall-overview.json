@@ -18,7 +18,7 @@
         "icon": "bell-slash",
         "targetBlank": true,
         "tooltip": "Silence anlegen (Standard 2 Stunden). Kommentar: wer, warum.",
-        "url": "/alerting/silence/new?alertmanager=am-tc10-app&matcher=alertname%3D~OCSP.%2A%7COcsp.%2A&comment=Wartung%3A%20"
+        "url": "/alerting/silence/new?alertmanager=am-tc10-app&matcher=product%3Docsp&comment=Wartung%3A%20"
       },
       {
         "title": "Wartung OCSP-Pr\u00fcfung",
@@ -26,7 +26,7 @@
         "icon": "bell-slash",
         "targetBlank": true,
         "tooltip": "Silence anlegen (Standard 2 Stunden). Kommentar: wer, warum.",
-        "url": "/alerting/silence/new?alertmanager=am-de-west01-uwm&matcher=alertname%3D~Ocsp.%2A&comment=Wartung%3A%20"
+        "url": "/alerting/silence/new?alertmanager=am-de-west01-uwm&matcher=product%3Docsp&comment=Wartung%3A%20"
       },
       {
         "title": "Wartung BDE",
@@ -34,7 +34,7 @@
         "icon": "bell-slash",
         "targetBlank": true,
         "tooltip": "Silence anlegen (Standard 2 Stunden). Kommentar: wer, warum.",
-        "url": "/alerting/silence/new?alertmanager=am-tc10-app&matcher=alertname%3D~Bde.%2A&comment=Wartung%3A%20"
+        "url": "/alerting/silence/new?alertmanager=am-tc10-app&matcher=product%3Dbde&comment=Wartung%3A%20"
       },
       {
         "title": "Wartung tc10 Namespace",

@@ -1111,13 +1111,211 @@
         }
       },
       {
+        "type": "table",
+        "title": "Containers not ready (running pods)",
+        "description": "Running pods whose container fails its readiness probe or is still starting. Alert ContainerNotReady after 10 min.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "(kube_pod_container_status_ready{namespace=~\"$namespace\"} == 0) * on(namespace, pod) group_left() (kube_pod_status_phase{phase=\"Running\"} == 1)",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "table"
+          }
+        ],
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "excludeByName": {
+                "Time": true,
+                "Value": true,
+                "__name__": true,
+                "endpoint": true,
+                "instance": true,
+                "job": true,
+                "service": true,
+                "uid": true
+              },
+              "renameByName": {
+                "namespace": "Namespace",
+                "pod": "Pod",
+                "container": "Container"
+              }
+            }
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "noValue": "All running containers ready",
+            "custom": {
+              "align": "left"
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "showHeader": true,
+          "cellHeight": "sm"
+        },
         "id": 16,
+        "gridPos": {
+          "x": 0,
+          "y": 31,
+          "w": 8,
+          "h": 7
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "table",
+        "title": "Containers waiting",
+        "description": "Containers that cannot start, for example CrashLoopBackOff, ImagePullBackOff, CreateContainerConfigError.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "kube_pod_container_status_waiting_reason{namespace=~\"$namespace\"} == 1",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "table"
+          }
+        ],
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "excludeByName": {
+                "Time": true,
+                "Value": true,
+                "__name__": true,
+                "endpoint": true,
+                "instance": true,
+                "job": true,
+                "service": true,
+                "uid": true
+              },
+              "renameByName": {
+                "namespace": "Namespace",
+                "pod": "Pod",
+                "container": "Container",
+                "reason": "Reason"
+              }
+            }
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "noValue": "No container waiting",
+            "custom": {
+              "align": "left"
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "showHeader": true,
+          "cellHeight": "sm"
+        },
+        "id": 17,
+        "gridPos": {
+          "x": 8,
+          "y": 31,
+          "w": 8,
+          "h": 7
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "type": "table",
+        "title": "Health-check failures (1h)",
+        "description": "Failed readiness and liveness probes in the last hour, from the kubelet. Alert HealthCheckFailing at more than 3 in 10 min. Containers without a probe are not covered.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "expr": "sum by (namespace, pod, container, probe_type) (increase(prober_probe_total{namespace=~\"$namespace\", result=\"failed\", probe_type=~\"Readiness|Liveness\"}[1h])) > 0",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "table"
+          }
+        ],
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "excludeByName": {
+                "Time": true,
+                "Value": false,
+                "__name__": true,
+                "endpoint": true,
+                "instance": true,
+                "job": true,
+                "service": true,
+                "uid": true
+              },
+              "renameByName": {
+                "namespace": "Namespace",
+                "pod": "Pod",
+                "container": "Container",
+                "probe_type": "Probe",
+                "Value": "Failures"
+              }
+            }
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "noValue": "No failed health checks",
+            "custom": {
+              "align": "left"
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "showHeader": true,
+          "cellHeight": "sm"
+        },
+        "id": 18,
+        "gridPos": {
+          "x": 16,
+          "y": 31,
+          "w": 8,
+          "h": 7
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        }
+      },
+      {
+        "id": 19,
         "type": "row",
         "title": "OCSP (tc10)",
         "collapsed": false,
         "gridPos": {
           "x": 0,
-          "y": 31,
+          "y": 38,
           "w": 24,
           "h": 1
         },
@@ -1182,10 +1380,10 @@
             "values": false
           }
         },
-        "id": 17,
+        "id": 20,
         "gridPos": {
           "x": 0,
-          "y": 32,
+          "y": 39,
           "w": 4,
           "h": 4
         },
@@ -1248,10 +1446,10 @@
             "values": false
           }
         },
-        "id": 18,
+        "id": 21,
         "gridPos": {
           "x": 4,
-          "y": 32,
+          "y": 39,
           "w": 4,
           "h": 4
         },
@@ -1318,10 +1516,10 @@
             "values": false
           }
         },
-        "id": 19,
+        "id": 22,
         "gridPos": {
           "x": 8,
-          "y": 32,
+          "y": 39,
           "w": 4,
           "h": 4
         },
@@ -1388,10 +1586,10 @@
             "values": false
           }
         },
-        "id": 20,
+        "id": 23,
         "gridPos": {
           "x": 12,
-          "y": 32,
+          "y": 39,
           "w": 4,
           "h": 4
         },
@@ -1458,10 +1656,10 @@
             "values": false
           }
         },
-        "id": 21,
+        "id": 24,
         "gridPos": {
           "x": 16,
-          "y": 32,
+          "y": 39,
           "w": 4,
           "h": 4
         },
@@ -1528,10 +1726,10 @@
             "values": false
           }
         },
-        "id": 22,
+        "id": 25,
         "gridPos": {
           "x": 20,
-          "y": 32,
+          "y": 39,
           "w": 4,
           "h": 4
         },
@@ -1581,10 +1779,10 @@
             "sort": "desc"
           }
         },
-        "id": 23,
+        "id": 26,
         "gridPos": {
           "x": 0,
-          "y": 36,
+          "y": 43,
           "w": 6,
           "h": 8
         },
@@ -1654,10 +1852,10 @@
             "sort": "desc"
           }
         },
-        "id": 24,
+        "id": 27,
         "gridPos": {
           "x": 6,
-          "y": 36,
+          "y": 43,
           "w": 6,
           "h": 8
         },
@@ -1731,10 +1929,10 @@
             "sort": "desc"
           }
         },
-        "id": 25,
+        "id": 28,
         "gridPos": {
           "x": 12,
-          "y": 36,
+          "y": 43,
           "w": 6,
           "h": 8
         },
@@ -1802,10 +2000,10 @@
             "values": false
           }
         },
-        "id": 26,
+        "id": 29,
         "gridPos": {
           "x": 18,
-          "y": 36,
+          "y": 43,
           "w": 6,
           "h": 8
         },
@@ -1815,13 +2013,13 @@
         }
       },
       {
-        "id": 27,
+        "id": 30,
         "type": "row",
         "title": "BDE (VM 10.30.15.111)",
         "collapsed": false,
         "gridPos": {
           "x": 0,
-          "y": 44,
+          "y": 51,
           "w": 24,
           "h": 1
         },
@@ -1898,10 +2096,10 @@
             "values": false
           }
         },
-        "id": 28,
+        "id": 31,
         "gridPos": {
           "x": 0,
-          "y": 45,
+          "y": 52,
           "w": 4,
           "h": 4
         },
@@ -1981,10 +2179,10 @@
             "values": false
           }
         },
-        "id": 29,
+        "id": 32,
         "gridPos": {
           "x": 4,
-          "y": 45,
+          "y": 52,
           "w": 4,
           "h": 4
         },
@@ -2064,10 +2262,10 @@
             "values": false
           }
         },
-        "id": 30,
+        "id": 33,
         "gridPos": {
           "x": 8,
-          "y": 45,
+          "y": 52,
           "w": 4,
           "h": 4
         },
@@ -2130,10 +2328,10 @@
             "values": false
           }
         },
-        "id": 31,
+        "id": 34,
         "gridPos": {
           "x": 12,
-          "y": 45,
+          "y": 52,
           "w": 4,
           "h": 4
         },
@@ -2197,10 +2395,10 @@
             "values": false
           }
         },
-        "id": 32,
+        "id": 35,
         "gridPos": {
           "x": 16,
-          "y": 45,
+          "y": 52,
           "w": 4,
           "h": 4
         },
@@ -2267,10 +2465,10 @@
             "values": false
           }
         },
-        "id": 33,
+        "id": 36,
         "gridPos": {
           "x": 20,
-          "y": 45,
+          "y": 52,
           "w": 4,
           "h": 4
         },
@@ -2320,10 +2518,10 @@
             "sort": "desc"
           }
         },
-        "id": 34,
+        "id": 37,
         "gridPos": {
           "x": 0,
-          "y": 49,
+          "y": 56,
           "w": 8,
           "h": 8
         },
@@ -2373,10 +2571,10 @@
             "sort": "desc"
           }
         },
-        "id": 35,
+        "id": 38,
         "gridPos": {
           "x": 8,
-          "y": 49,
+          "y": 56,
           "w": 8,
           "h": 8
         },
@@ -2440,10 +2638,10 @@
             "sort": "desc"
           }
         },
-        "id": 36,
+        "id": 39,
         "gridPos": {
           "x": 16,
-          "y": 49,
+          "y": 56,
           "w": 8,
           "h": 8
         },
@@ -2453,13 +2651,13 @@
         }
       },
       {
-        "id": 37,
+        "id": 40,
         "type": "row",
         "title": "OCSP correctness (checked from de-west01)",
         "collapsed": false,
         "gridPos": {
           "x": 0,
-          "y": 57,
+          "y": 64,
           "w": 24,
           "h": 1
         },
@@ -2520,10 +2718,10 @@
             "values": false
           }
         },
-        "id": 38,
+        "id": 41,
         "gridPos": {
           "x": 0,
-          "y": 58,
+          "y": 65,
           "w": 4,
           "h": 4
         },
@@ -2590,10 +2788,10 @@
             "values": false
           }
         },
-        "id": 39,
+        "id": 42,
         "gridPos": {
           "x": 4,
-          "y": 58,
+          "y": 65,
           "w": 4,
           "h": 4
         },
@@ -2660,10 +2858,10 @@
             "values": false
           }
         },
-        "id": 40,
+        "id": 43,
         "gridPos": {
           "x": 8,
-          "y": 58,
+          "y": 65,
           "w": 4,
           "h": 4
         },
@@ -2719,10 +2917,10 @@
           "showHeader": true,
           "cellHeight": "sm"
         },
-        "id": 41,
+        "id": 44,
         "gridPos": {
           "x": 12,
-          "y": 58,
+          "y": 65,
           "w": 12,
           "h": 8
         },
@@ -2792,10 +2990,10 @@
             "sort": "desc"
           }
         },
-        "id": 42,
+        "id": 45,
         "gridPos": {
           "x": 0,
-          "y": 62,
+          "y": 69,
           "w": 12,
           "h": 4
         },
@@ -2918,10 +3116,10 @@
           "showHeader": true,
           "cellHeight": "sm"
         },
-        "id": 43,
+        "id": 46,
         "gridPos": {
           "x": 0,
-          "y": 66,
+          "y": 73,
           "w": 24,
           "h": 7
         },
@@ -2931,13 +3129,13 @@
         }
       },
       {
-        "id": 44,
+        "id": 47,
         "type": "row",
         "title": "Cluster early warning",
         "collapsed": false,
         "gridPos": {
           "x": 0,
-          "y": 73,
+          "y": 80,
           "w": 24,
           "h": 1
         },
@@ -3004,10 +3202,10 @@
             "sort": "desc"
           }
         },
-        "id": 45,
+        "id": 48,
         "gridPos": {
           "x": 0,
-          "y": 74,
+          "y": 81,
           "w": 6,
           "h": 8
         },
@@ -3073,10 +3271,10 @@
             "sort": "desc"
           }
         },
-        "id": 46,
+        "id": 49,
         "gridPos": {
           "x": 6,
-          "y": 74,
+          "y": 81,
           "w": 6,
           "h": 8
         },
@@ -3144,10 +3342,10 @@
             "sort": "desc"
           }
         },
-        "id": 47,
+        "id": 50,
         "gridPos": {
           "x": 12,
-          "y": 74,
+          "y": 81,
           "w": 6,
           "h": 8
         },
@@ -3219,10 +3417,10 @@
             "sort": "desc"
           }
         },
-        "id": 48,
+        "id": 51,
         "gridPos": {
           "x": 18,
-          "y": 74,
+          "y": 81,
           "w": 6,
           "h": 8
         },
@@ -3294,10 +3492,10 @@
             "sort": "desc"
           }
         },
-        "id": 49,
+        "id": 52,
         "gridPos": {
           "x": 0,
-          "y": 82,
+          "y": 89,
           "w": 8,
           "h": 8
         },
@@ -3363,10 +3561,10 @@
             "sort": "desc"
           }
         },
-        "id": 50,
+        "id": 53,
         "gridPos": {
           "x": 8,
-          "y": 82,
+          "y": 89,
           "w": 8,
           "h": 8
         },
@@ -3416,10 +3614,10 @@
             "sort": "desc"
           }
         },
-        "id": 51,
+        "id": 54,
         "gridPos": {
           "x": 16,
-          "y": 82,
+          "y": 89,
           "w": 8,
           "h": 8
         },

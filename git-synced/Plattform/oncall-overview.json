@@ -114,7 +114,12 @@
           "label": "External checks datasource",
           "type": "datasource",
           "query": "prometheus",
-          "regex": "/^(?!thanos-).*/",
+          "regex": "/^prometheus$/",
+          "current": {
+            "text": "prometheus",
+            "value": "prometheus"
+          },
+          "hide": 2,
           "refresh": 1,
           "includeAll": false,
           "options": []
@@ -3244,7 +3249,7 @@
               "type": "prometheus",
               "uid": "${ext_ds}"
             },
-            "expr": "monitor_status{job=\"uptime-kuma\"}",
+            "expr": "monitor_status{job=\"uptime-kuma\", monitor_name=~\"(?i)(.* )?tc10( .*)?\"}",
             "refId": "A",
             "legendFormat": "{{monitor_name}}",
             "range": false,
@@ -3345,7 +3350,7 @@
               "type": "prometheus",
               "uid": "${ext_ds}"
             },
-            "expr": "hc_check_up{job=\"healthchecks-io\"}",
+            "expr": "hc_check_up{job=\"healthchecks-io\", tags=~\".*tc10.*\"}",
             "refId": "A",
             "legendFormat": "{{name}}",
             "range": false,
@@ -3428,7 +3433,7 @@
               "type": "prometheus",
               "uid": "${ext_ds}"
             },
-            "expr": "monitor_response_time{job=\"uptime-kuma\"} / 1000",
+            "expr": "monitor_response_time{job=\"uptime-kuma\", monitor_name=~\"(?i)(.* )?tc10( .*)?\"} / 1000",
             "refId": "A",
             "legendFormat": "{{monitor_name}}",
             "range": true,

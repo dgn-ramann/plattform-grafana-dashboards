@@ -110,6 +110,16 @@
           "options": []
         },
         {
+          "name": "ext_ds",
+          "label": "External checks datasource",
+          "type": "datasource",
+          "query": "prometheus",
+          "regex": "/^(?!thanos-).*/",
+          "refresh": 1,
+          "includeAll": false,
+          "options": []
+        },
+        {
           "name": "namespace",
           "label": "Business namespaces",
           "type": "query",
@@ -3131,11 +3141,344 @@
       {
         "id": 47,
         "type": "row",
-        "title": "Cluster early warning",
+        "title": "External checks (Uptime Kuma, healthchecks.io)",
         "collapsed": false,
         "gridPos": {
           "x": 0,
           "y": 80,
+          "w": 24,
+          "h": 1
+        },
+        "panels": []
+      },
+      {
+        "type": "stat",
+        "title": "Scrapes",
+        "description": "1 = Grafana reads the status. DOWN usually means a wrong or missing API key.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${ext_ds}"
+            },
+            "expr": "up{job=~\"uptime-kuma|healthchecks-io\"}",
+            "refId": "A",
+            "legendFormat": "__auto",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "no data",
+            "unit": "none",
+            "mappings": [
+              {
+                "type": "value",
+                "options": {
+                  "0": {
+                    "text": "DOWN",
+                    "color": "red",
+                    "index": 0
+                  },
+                  "1": {
+                    "text": "UP",
+                    "color": "green",
+                    "index": 1
+                  }
+                }
+              }
+            ]
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 48,
+        "gridPos": {
+          "x": 0,
+          "y": 81,
+          "w": 4,
+          "h": 6
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ext_ds}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "Uptime Kuma monitors",
+        "description": "Uptime Kuma on infra01 (kuma.apps-int.infra01.dgncloud.de). One tile per monitor.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${ext_ds}"
+            },
+            "expr": "monitor_status{job=\"uptime-kuma\"}",
+            "refId": "A",
+            "legendFormat": "{{monitor_name}}",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                },
+                {
+                  "color": "orange",
+                  "value": 2
+                },
+                {
+                  "color": "blue",
+                  "value": 3
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "no data",
+            "unit": "none",
+            "mappings": [
+              {
+                "type": "value",
+                "options": {
+                  "0": {
+                    "text": "DOWN",
+                    "color": "red",
+                    "index": 0
+                  },
+                  "1": {
+                    "text": "UP",
+                    "color": "green",
+                    "index": 1
+                  },
+                  "2": {
+                    "text": "PENDING",
+                    "color": "orange",
+                    "index": 2
+                  },
+                  "3": {
+                    "text": "WARTUNG",
+                    "color": "blue",
+                    "index": 3
+                  }
+                }
+              }
+            ]
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 49,
+        "gridPos": {
+          "x": 4,
+          "y": 81,
+          "w": 12,
+          "h": 6
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ext_ds}"
+        }
+      },
+      {
+        "type": "stat",
+        "title": "healthchecks.io checks",
+        "description": "Dead man's switch per cluster Watchdog. DOWN = no ping from that Alertmanager for over 5 min.",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${ext_ds}"
+            },
+            "expr": "hc_check_up{job=\"healthchecks-io\"}",
+            "refId": "A",
+            "legendFormat": "{{name}}",
+            "range": false,
+            "instant": true,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "no data",
+            "unit": "none",
+            "mappings": [
+              {
+                "type": "value",
+                "options": {
+                  "0": {
+                    "text": "DOWN",
+                    "color": "red",
+                    "index": 0
+                  },
+                  "1": {
+                    "text": "UP",
+                    "color": "green",
+                    "index": 1
+                  }
+                }
+              }
+            ]
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "textMode": "value",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          }
+        },
+        "id": 50,
+        "gridPos": {
+          "x": 16,
+          "y": 81,
+          "w": 8,
+          "h": 6
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ext_ds}"
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Uptime Kuma response time",
+        "description": "",
+        "targets": [
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${ext_ds}"
+            },
+            "expr": "monitor_response_time{job=\"uptime-kuma\"} / 1000",
+            "refId": "A",
+            "legendFormat": "{{monitor_name}}",
+            "range": true,
+            "instant": false,
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "custom": {
+              "lineWidth": 1,
+              "fillOpacity": 10,
+              "showPoints": "never",
+              "spanNulls": true
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "calcs": []
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "id": 51,
+        "gridPos": {
+          "x": 0,
+          "y": 87,
+          "w": 24,
+          "h": 7
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ext_ds}"
+        }
+      },
+      {
+        "id": 52,
+        "type": "row",
+        "title": "Cluster early warning",
+        "collapsed": false,
+        "gridPos": {
+          "x": 0,
+          "y": 94,
           "w": 24,
           "h": 1
         },
@@ -3202,10 +3545,10 @@
             "sort": "desc"
           }
         },
-        "id": 48,
+        "id": 53,
         "gridPos": {
           "x": 0,
-          "y": 81,
+          "y": 95,
           "w": 6,
           "h": 8
         },
@@ -3271,10 +3614,10 @@
             "sort": "desc"
           }
         },
-        "id": 49,
+        "id": 54,
         "gridPos": {
           "x": 6,
-          "y": 81,
+          "y": 95,
           "w": 6,
           "h": 8
         },
@@ -3342,10 +3685,10 @@
             "sort": "desc"
           }
         },
-        "id": 50,
+        "id": 55,
         "gridPos": {
           "x": 12,
-          "y": 81,
+          "y": 95,
           "w": 6,
           "h": 8
         },
@@ -3417,10 +3760,10 @@
             "sort": "desc"
           }
         },
-        "id": 51,
+        "id": 56,
         "gridPos": {
           "x": 18,
-          "y": 81,
+          "y": 95,
           "w": 6,
           "h": 8
         },
@@ -3492,10 +3835,10 @@
             "sort": "desc"
           }
         },
-        "id": 52,
+        "id": 57,
         "gridPos": {
           "x": 0,
-          "y": 89,
+          "y": 103,
           "w": 8,
           "h": 8
         },
@@ -3561,10 +3904,10 @@
             "sort": "desc"
           }
         },
-        "id": 53,
+        "id": 58,
         "gridPos": {
           "x": 8,
-          "y": 89,
+          "y": 103,
           "w": 8,
           "h": 8
         },
@@ -3614,10 +3957,10 @@
             "sort": "desc"
           }
         },
-        "id": 54,
+        "id": 59,
         "gridPos": {
           "x": 16,
-          "y": 89,
+          "y": 103,
           "w": 8,
           "h": 8
         },
